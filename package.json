@@ -1,0 +1,10 @@
+{
+  "name": "scan-render-api",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
