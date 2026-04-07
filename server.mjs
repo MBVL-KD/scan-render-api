@@ -52,18 +52,40 @@ app.post("/ai/move", async (req, res) => {
       return res.status(401).json({ error: "unauthorized" });
     }
 
-    const { fen } = req.body || {};
+    const { fen, level, variant, thinkTime } = req.body || {};
     if (!fen || typeof fen !== "string") {
       return res.status(400).json({ error: "fen is required" });
     }
 
-    await loadScan();
+    const scan = await loadScan();
+
+    const raw = scan.ccall(
+      "scan_analyze_fen",
+      "string",
+      ["string"],
+      [fen]
+    );
+
+    console.log("[scan] raw =", raw);
+
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+
+    if (parsed && typeof parsed === "object") {
+      return res.json(parsed);
+    }
 
     return res.json({
-      bestMove: "32x21",
-      depth: 5,
+      bestMove: raw,
+      depth: level ?? 5,
       eval: 0,
-      pv: ["32x21"],
+      pv: raw ? [raw] : [],
+      variant: variant ?? "international",
+      thinkTime: thinkTime ?? 0.6,
     });
   } catch (error) {
     console.error("scan_failed", error);
