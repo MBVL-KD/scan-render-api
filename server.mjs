@@ -15,17 +15,35 @@ const API_KEY = process.env.SCAN_API_KEY || "";
 let scanApi = null;
 
 function mapVariantToScanVariant(variantId) {
-  switch ((variantId || "").toLowerCase()) {
+  const v = String(variantId || "")
+    .trim()
+    .toLowerCase();
+
+  switch (v) {
     case "international":
+    case "normal":
       return "normal";
+
+    case "brazilian":
+    case "brazil":
+      return "brazilian";
+
     case "frisian":
+    case "frysk":
       return "frisian";
+
     case "killer":
       return "killer";
+
     case "breakthrough":
+    case "bt":
       return "bt";
+
     case "losing":
+    case "antidraughts":
+    case "anti":
       return "losing";
+
     default:
       return null;
   }
